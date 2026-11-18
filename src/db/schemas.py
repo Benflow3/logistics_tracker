@@ -1,6 +1,7 @@
 from pydantic import BaseModel,EmailStr
-from src.db.models import UserRole
+from src.db.models import UserRole,OrderStatus
 from uuid import UUID
+from datetime import datetime
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -15,3 +16,19 @@ class UserResponse(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+
+class OrderRequest(BaseModel):
+    pickup_address : str
+    dropoff_address : str
+
+class OrderResponse(BaseModel):
+    id:int
+    customer_id: int
+    driver_id: int | None
+    pickup_address: str
+    dropoff_address: str
+    status: OrderStatus
+    created_at: datetime
+
+    class  Config:
+        from_attributes = True
