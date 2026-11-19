@@ -22,7 +22,7 @@ class OrderRequest(BaseModel):
     dropoff_address : str
 
 class OrderResponse(BaseModel):
-    id:int
+    id:UUID
     customer_id: int
     driver_id: int | None
     pickup_address: str
