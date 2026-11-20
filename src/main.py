@@ -1,6 +1,7 @@
 import uvicorn
 from fastapi import FastAPI
 from src.api.v1.auth import auth_router
+from src.api.v1.orders import orders_router
 
 app = FastAPI(
     title="FlashRoute Backend Engine",
@@ -9,6 +10,7 @@ app = FastAPI(
 )
 
 app.include_router(auth_router)
+app.include_router(orders_router)
 
 @app.get("/api/v1/health", tags=["Infrastructure"])
 async def health_check():
