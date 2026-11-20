@@ -32,8 +32,7 @@ class User(Base):
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[UserRole] = mapped_column(
         SQLEnum(
-            UserRole,
-            values_callable=lambda enum: [member.value for member in enum],
+            UserRole
         ),
         default=UserRole.CUSTOMER,
         nullable=False,
@@ -61,7 +60,7 @@ class Order(Base):
     dropoff_address: Mapped[str] = mapped_column(String(500), nullable=False)
     status: Mapped[OrderStatus] = mapped_column(
         SQLEnum(
-            OrderStatus, values_callable=lambda enum: [item.value for item in enum]
+            OrderStatus
         ),
         nullable=False,
         default=OrderStatus.PENDING,
