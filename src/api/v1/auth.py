@@ -5,6 +5,7 @@ from src.db.schemas import UserCreate,UserResponse,Token
 from src.db.base import get_db_session
 from src.db.models import User
 from src.core.security import SecurityUtil
+from fastapi.security import OAuth2PasswordRequestForm
 
 auth_router = APIRouter(prefix="/api/v1/auth",tags=["Auth"])
 
@@ -25,8 +26,8 @@ async def register_user(payload:UserCreate,db:AsyncSession = Depends(get_db_sess
     return new_user
 
 @auth_router.post("/login",response_model=Token,status_code=status.HTTP_200_OK)
-async def login_user(payload: UserCreate,db: AsyncSession = Depends(get_db_session)):
-    query = await db.execute(select(User).where(User.email == payload.email))
+async def login_user(payload: OAuth2PasswordRequestForm = Depends(),db: AsyncSession = Depends(get_db_session)):
+    query = await db.execute(select(User).where(User.email == payload.username))
     user = query.scalars().first()
 
     if not (user and SecurityUtil.verify_password(payload.password,user.hashed_password)):
