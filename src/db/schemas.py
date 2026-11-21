@@ -23,8 +23,8 @@ class OrderRequest(BaseModel):
 
 class OrderResponse(BaseModel):
     id:UUID
-    customer_id: int
-    driver_id: int | None
+    customer_id: UUID
+    driver_id: UUID | None
     pickup_address: str
     dropoff_address: str
     status: OrderStatus
