@@ -32,7 +32,8 @@ class User(Base):
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[UserRole] = mapped_column(
         SQLEnum(
-            UserRole
+            UserRole,
+            values_callable= lambda enum: [member.value for member in enum]
         ),
         default=UserRole.CUSTOMER,
         nullable=False,
@@ -52,15 +53,16 @@ class Order(Base):
     customer_id: Mapped[uuid.UUID] = mapped_column(
         UUID, ForeignKey("users.id"), nullable=False
     )
-    driver_id: Mapped[uuid.UUID] = mapped_column(
-        UUID, ForeignKey("users.id"), nullable=False
+    driver_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID, ForeignKey("users.id"), nullable=True
     )
 
     pickup_address: Mapped[str] = mapped_column(String(500), nullable=False)
     dropoff_address: Mapped[str] = mapped_column(String(500), nullable=False)
     status: Mapped[OrderStatus] = mapped_column(
         SQLEnum(
-            OrderStatus
+            OrderStatus,
+            values_callable= lambda enum: [member.value for member in enum]
         ),
         nullable=False,
         default=OrderStatus.PENDING,
