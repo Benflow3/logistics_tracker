@@ -17,7 +17,11 @@ async def test_user_registration_and_login_flow(client):
     duplicate_response = await client.post("/api/v1/auth/register",json=user_payload)
     assert duplicate_response.status_code == status.HTTP_400_BAD_REQUEST
 
-    login_response = await client.post("/api/v1/auth/login",json=user_payload)
+    form_data = {
+        "username": user_payload["email"],
+        "password": user_payload["password"]
+    }
+    login_response = await client.post("/api/v1/auth/login",data=form_data)
     assert login_response.status_code == status.HTTP_200_OK
     assert login_response.json()["token_type"] == "bearer"
     assert "access_token" in login_response.json()
