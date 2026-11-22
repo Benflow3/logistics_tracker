@@ -80,6 +80,29 @@ async def pickup_order(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized for this order",
         )
+    if order.status != OrderStatus.ACCEPTED:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Order must be accepted first",
+        )
+    order.status = OrderStatus.IN_ROUTE
+    await db.commit()
+    await db.refresh(order)
+    return order
+
+@orders_router.patch("/{order_id}/deliver", response_model=OrderResponse)
+async def pickup_order(
+    order_id: UUID,
+    db: AsyncSession = Depends(get_db_session),
+    current_user: User = Depends(require_role(UserRole.DRIVER)),
+):
+    result = await db.execute(select(Order).where(Order.id == order_id))
+    order = result.scalars().first()
+    if not order or order.driver_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized for this order",
+        )
     if order.status != OrderStatus.IN_ROUTE:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
