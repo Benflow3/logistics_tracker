@@ -3,9 +3,11 @@
 ## GitHub Codespaces
 
 Open the repository in a Codespace. The dev container starts the application
-container and a PostgreSQL 16 service; the API container connects to PostgreSQL
-using the `postgres` service name. Python dependencies are installed after the
-container is created.
+container, a PostgreSQL 16 service, and a Redis 7 service. The API container can
+connect to PostgreSQL using `postgres` and Redis using `redis` as their hostnames
+(both on their default ports). Redis is also forwarded to port 6379 in the
+Codespace. Python dependencies, including the Redis client, are installed after
+the container is created.
 
 Start the API from the workspace:
 
@@ -13,7 +15,8 @@ Start the API from the workspace:
 uvicorn src.main:app --reload --host 0.0.0.0
 ```
 
-The API is available on port 8000, and PostgreSQL is available on port 5432.
+The API is available on port 8000, PostgreSQL on port 5432, and Redis on port
+6379.
 The development database credentials are `postgres` / `postgres`; do not use
 these credentials outside local development.
 
