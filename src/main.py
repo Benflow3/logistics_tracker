@@ -3,6 +3,8 @@ from fastapi import FastAPI
 
 from src.api.v1.auth import auth_router
 from src.api.v1.orders import orders_router
+from src.api.v1.ws import ws_router
+from src.api.v1.tracking import tracking_router
 
 app = FastAPI(
     title="FlashRoute Backend Engine",
@@ -12,6 +14,8 @@ app = FastAPI(
 
 app.include_router(auth_router)
 app.include_router(orders_router)
+app.include_router(ws_router)
+app.include_router(tracking_router)
 
 
 @app.get("/api/v1/health", tags=["Infrastructure"])
