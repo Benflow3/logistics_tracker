@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr,Field
 
 from src.db.models import OrderStatus, UserRole
 
@@ -39,3 +39,7 @@ class OrderResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class LocationUpdate(BaseModel):
+    latitude: float = Field(...,ge=-90.0,le=90.0)
+    longitude: float = Field(...,ge=-180.0 ,le=180.0)
