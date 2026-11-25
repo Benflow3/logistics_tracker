@@ -50,7 +50,7 @@ def require_role(required_role: UserRole):
 
     return role_checker
 
-async def rate_limit_login(requset: Request)-">None:
+async def rate_limit_login(requset: Request)->None:
     client_ip = requset.client.host if requset.client else "unknown"
     redis_ip_key = f"rate_limit:login:{client_ip}"
     current_requests = await redis_client.incr(redis_ip_key)
