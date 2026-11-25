@@ -1,7 +1,7 @@
 from uuid import UUID
 
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, status,Request
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
@@ -9,6 +9,7 @@ from sqlalchemy.future import select
 from src.core.config import settings
 from src.db.base import get_db_session
 from src.db.models import User, UserRole
+from src.services.redis_service import redis_client
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
@@ -48,3 +49,17 @@ def require_role(required_role: UserRole):
         return current_user
 
     return role_checker
+
+async def rate_limit_login(requset: Request)-">None:
+    client_ip = requset.client.host if requset.client else "unknown"
+    redis_ip_key = f"rate_limit:login:{client_ip}"
+    current_requests = await redis_client.incr(redis_ip_key)
+
+    if current_requests == 1:
+        await redis_client.expire(redis_ip_key,60)
+
+    if current_requests > 5:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many login attempts. Please try again in 60 seconds."
+        )
