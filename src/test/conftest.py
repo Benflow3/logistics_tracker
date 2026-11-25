@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from src.services.redis_service import redis_client
 from src.core.config import settings
 from src.db.base import Base, get_db_session
 from src.main import app
@@ -96,3 +97,9 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
             app.dependency_overrides.pop(get_db_session, None)
         else:
             app.dependency_overrides[get_db_session] = previous_override
+
+
+@pytest.fixture(autouse=True)
+async def clear_redis_cache():
+    yield 
+    await redis_client.flushdb()
