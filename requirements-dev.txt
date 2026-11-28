@@ -6,3 +6,4 @@ ruff==0.9.3
 
 # Optional but commonly used for API testing
 httpx==0.28.1
+httpx2==2.16.2
