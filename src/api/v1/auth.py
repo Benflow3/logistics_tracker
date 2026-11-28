@@ -3,8 +3,8 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.core.security import SecurityUtil
 from src.core.dependencies import rate_limit_login
+from src.core.security import SecurityUtil
 from src.db.base import get_db_session
 from src.db.models import User
 from src.db.schemas import Token, UserCreate, UserResponse
@@ -35,7 +35,12 @@ async def register_user(
     return new_user
 
 
-@auth_router.post("/login", response_model=Token, status_code=status.HTTP_200_OK,dependencies=[Depends(rate_limit_login)])
+@auth_router.post(
+    "/login",
+    response_model=Token,
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(rate_limit_login)],
+)
 async def login_user(
     payload: OAuth2PasswordRequestForm = Depends(),
     db: AsyncSession = Depends(get_db_session),

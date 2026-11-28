@@ -12,10 +12,10 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from src.services.redis_service import redis_client
 from src.core.config import settings
 from src.db.base import Base, get_db_session
 from src.main import app
+from src.services.redis_service import redis_client
 
 
 class SettingsForTests(BaseSettings):
@@ -102,5 +102,5 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
 
 @pytest.fixture(autouse=True)
 async def clear_redis_cache():
-    yield 
+    yield
     await redis_client.flushdb()

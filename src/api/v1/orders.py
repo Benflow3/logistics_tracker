@@ -90,8 +90,9 @@ async def pickup_order(
     await db.refresh(order)
     return order
 
+
 @orders_router.patch("/{order_id}/deliver", response_model=OrderResponse)
-async def pickup_order(
+async def deliver_order(
     order_id: UUID,
     db: AsyncSession = Depends(get_db_session),
     current_user: User = Depends(require_role(UserRole.DRIVER)),
