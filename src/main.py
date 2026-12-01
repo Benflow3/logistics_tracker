@@ -1,5 +1,5 @@
 import uvicorn
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI,Request
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -9,12 +9,28 @@ from src.api.v1.tracking import tracking_router
 from src.api.v1.ws import ws_router
 from src.db.base import get_db_session
 from src.services.redis_service import redis_client
+from src.core.logging_config import logger
+import time
 
 app = FastAPI(
     title="FlashRoute Backend Engine",
     description="Production-grade logistics tracking API Engine",
     version="0.1.0",
 )
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start_time = time.perf_counter()
+    response = await call_next(request)
+    duration_ms = (time.perf_counter()- start_time)* 1000
+
+    logger.info(
+        f"{request.method} {request.url.path} "
+        f"- Status: {response.status_code} "
+        f"- Duration: {duration_ms:.2f}ms"
+    )
+    return response
 
 app.include_router(auth_router)
 app.include_router(orders_router)
