@@ -4,7 +4,7 @@ import sys
 
 def setup_logging() -> logging.Logger:
     logger = logging.getLogger("flashroute")
-    logger.setLevel(logger.info)
+    logger.setLevel(logging.INFO)
 
     formatter = logging.Formatter(
         fmt="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
