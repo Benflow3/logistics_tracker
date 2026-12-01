@@ -1,10 +1,14 @@
 import uvicorn
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.v1.auth import auth_router
 from src.api.v1.orders import orders_router
 from src.api.v1.tracking import tracking_router
 from src.api.v1.ws import ws_router
+from src.db.base import get_db_session
+from src.services.redis_service import redis_client
 
 app = FastAPI(
     title="FlashRoute Backend Engine",
@@ -24,6 +28,13 @@ async def health_check():
     Global Health Check endpoint to verify server status.
     """
     return {"status": "healthy", "version": "0.1.0"}
+
+
+@app.get("/api/v1/health/ready", tags=["Infrastructure"])
+async def readiness_check(db: AsyncSession = Depends(get_db_session)):
+    await db.execute(text("SELECT 1"))
+    await redis_client.ping()
+    return {"status": "ready", "version": "0.1.0"}
 
 
 if __name__ == "__main__":
