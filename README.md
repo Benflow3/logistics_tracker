@@ -82,8 +82,14 @@ docker compose -f .devcontainer/docker-compose.yml down
 Open the repository in a Codespace. The dev container starts the application
 container, a PostgreSQL 16 service, and a Redis 7 service. The API container can
 connect to PostgreSQL using `postgres` and Redis using `redis` as their hostnames
+<<<<<<< HEAD
 (both on their default ports). Python dependencies are installed after the
 container is created.
+=======
+(both on their default ports). Redis is also forwarded to port 6379 in the
+Codespace. Python dependencies, including the Redis client, are installed after
+the container is created.
+>>>>>>> parent of 3eb3436 (Merge pull request #1 from Benflow3/feature/ci-cd)
 
 From the Codespaces terminal, apply migrations and start the API:
 
@@ -127,34 +133,3 @@ Run the tests from the activated virtual environment:
 ```bash
 python -m pytest
 ```
-
-## Production deployment
-
-The `.devcontainer` setup is for development only. For a single-host production
-deployment, use the separate production image and Compose file:
-
-```bash
-cp .env.production.example .env.production
-```
-
-Replace the example credentials with unique random values. For example, use
-`openssl rand -hex 32` to generate hex-only passwords and a JWT secret; use the
-same value for `APP_DB_PASSWORD` and the password in `DATABASE_URL`.
-`.env.production` is git-ignored; do not commit it or use the development
-credentials from `.env`.
-
-The production startup runs Alembic migrations before starting the API. Review
-and test migrations against a staging database before deploying schema changes.
-
-Deploy with:
-
-```bash
-docker compose --env-file .env.production -f compose.production.yaml up -d --build
-```
-
-The API is bound to `127.0.0.1:8000`. Put a TLS-terminating reverse proxy or
-load balancer in front of it; PostgreSQL and Redis have no published host ports.
-The deployment uses a single Uvicorn worker because WebSocket connections are
-currently held in process memory. Take regular PostgreSQL backups and test
-restores before relying on the deployment. The named database and Redis volumes
-provide persistence, but are not backups.
