@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     DATABASE_URL: str
-    POSTGRES_PASSWORD: str
+    POSTGRES_PASSWORD: str | None = None
     REDIS_URL: str
     JWT_EXPIRE_TIME_IN_MINUTE: int
     JWT_SECRET: str
