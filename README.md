@@ -251,8 +251,9 @@ Deploy with:
 docker compose --env-file .env.production -f compose.production.yaml up -d --build
 ```
 
-The API is bound to `127.0.0.1:8000`. Put a TLS-terminating reverse proxy or
-load balancer in front of it; PostgreSQL and Redis have no published host ports.
+The API listens on `0.0.0.0` inside the container. Compose publishes it only on
+the host's `127.0.0.1:8000`, so put a TLS-terminating reverse proxy or load
+balancer in front of it; PostgreSQL and Redis have no published host ports.
 The deployment uses a single Uvicorn worker because WebSocket connections are
 currently held in process memory. Take regular PostgreSQL backups and test
 restores before relying on the deployment. The named database and Redis volumes
