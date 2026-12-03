@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     JWT_SECRET: str
     JWT_ALGORITHM: str
 
-    @field_validator("DATABASEURL", mode="before")
+    @field_validator("DATABASE_URL", mode="before")
     @classmethod
     def assemble_async_db_url(cls, v: str) -> str:
         if v.startswith("postgres://"):
